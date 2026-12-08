@@ -1,16 +1,16 @@
 package planificator;
 
 /**
- * Stările prin care trece o sarcină. Seamănă cu stările unui proces din sistemul de operare:
- * pregătit (PROGRAMATA), în execuție (IN_EXECUTIE) și terminat (celelalte stări).
+ * Starile prin care trece o sarcina. Seamana cu starile unui proces din sistemul de operare:
+ * pregatit (PROGRAMATA), in executie (IN_EXECUTIE) si terminat (celelalte stari).
  */
 public enum Stare {
-    PROGRAMATA("Programată"),
-    IN_EXECUTIE("În execuție"),
-    FINALIZATA("Finalizată"),
-    ESUATA("Eșuată"),
-    OPRITA_TIMEOUT("Oprită (timeout)"),
-    ANULATA("Anulată");
+    PROGRAMATA("Programata"),
+    IN_EXECUTIE("In executie"),
+    FINALIZATA("Finalizata"),
+    ESUATA("Esuata"),
+    OPRITA_TIMEOUT("Oprita (timeout)"),
+    ANULATA("Anulata");
 
     private final String eticheta;
 

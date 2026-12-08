@@ -1,17 +1,17 @@
 package planificator;
 
 /**
- * Cele patru moduri de declanșare, preluate din timerele lucrării de laborator nr. 1.
+ * Cele patru moduri de declansare, preluate din timerele lucrarii de laborator nr. 1.
  */
 public enum TipDeclansare {
-    /** O singură rulare, după un număr de secunde (TimerInterval din Lab 1). */
-    INTERVAL("După interval"),
-    /** O singură rulare, la o dată și o oră stabilite (TimerFixedTime din Lab 1). */
+    /** O singura rulare, dupa un numar de secunde (TimerInterval din Lab 1). */
+    INTERVAL("Dupa interval"),
+    /** O singura rulare, la o data si o ora stabilite (TimerFixedTime din Lab 1). */
     MOMENT_FIX("La moment fix"),
-    /** Rulare repetată, cu o perioadă fixă (TimerPeriodic din Lab 1). */
+    /** Rulare repetata, cu o perioada fixa (TimerPeriodic din Lab 1). */
     PERIODIC("Periodic"),
-    /** Rulare după terminarea cu succes a altei sarcini (TimerConditionat din Lab 1). */
-    CONDITIONAT("Condiționat");
+    /** Rulare dupa terminarea cu succes a altei sarcini (TimerConditionat din Lab 1). */
+    CONDITIONAT("Conditionat");
 
     private final String eticheta;
 

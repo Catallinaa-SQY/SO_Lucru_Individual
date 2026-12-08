@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Salvează lista de sarcini într-un fișier text (format .properties) și o încarcă la pornire.
- * Se salvează doar definițiile, nu și starea: la încărcare fiecare sarcină este programată din nou.
+ * Salveaza lista de sarcini intr-un fisier text (format .properties) si o incarca la pornire.
+ * Se salveaza doar definitiile, nu si starea: la incarcare fiecare sarcina este programata din nou.
  *
  * <pre>
  * ids=1,2,3
@@ -63,7 +63,7 @@ public final class DepozitSarcini {
         }
     }
 
-    /** Citește sarcinile în ordinea în care au fost salvate (o dependență apare înaintea sarcinii care o folosește). */
+    /** Citeste sarcinile in ordinea in care au fost salvate (o dependenta apare inaintea sarcinii care o foloseste). */
     public List<Sarcina> incarca() throws IOException {
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(fisier, StandardCharsets.UTF_8)) {
@@ -93,7 +93,7 @@ public final class DepozitSarcini {
 
     private static String cere(Properties p, String cheie) throws IOException {
         String v = p.getProperty(cheie);
-        if (v == null) throw new IOException("Lipsește cheia " + cheie + " din fișierul de sarcini.");
+        if (v == null) throw new IOException("Lipseste cheia " + cheie + " din fisierul de sarcini.");
         return v;
     }
 }

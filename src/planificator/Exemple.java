@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Un set de sarcini de demonstrație, care acoperă toate tipurile de declanșare și toate stările.
- * Comenzile sunt inofensive (echo, ping pe adresa locală, listarea unui dosar).
+ * Un set de sarcini de demonstratie, care acopera toate tipurile de declansare si toate starile.
+ * Comenzile sunt inofensive (echo, ping pe adresa locala, listarea unui dosar).
  */
 public final class Exemple {
     private Exemple() {

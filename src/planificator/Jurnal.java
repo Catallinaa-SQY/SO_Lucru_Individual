@@ -13,11 +13,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
- * Jurnalul evenimentelor: fiecare pornire, terminare, oprire sau eroare devine un rând în fișier.
+ * Jurnalul evenimentelor: fiecare pornire, terminare, oprire sau eroare devine un rand in fisier.
  *
- * <p>Mai multe fire (planificatorul și lucrătorii care așteaptă procesele) scriu în același timp.
- * Metodele de scriere sunt {@code synchronized}: scrierea unui rând este o secțiune critică, iar
- * fără excludere mutuală rândurile a două fire s-ar putea amesteca în fișier.</p>
+ * <p>Mai multe fire (planificatorul si lucratorii care asteapta procesele) scriu in acelasi timp.
+ * Metodele de scriere sunt {@code synchronized}: scrierea unui rand este o sectiune critica, iar
+ * fara excludere mutuala randurile a doua fire s-ar putea amesteca in fisier.</p>
  */
 public final class Jurnal {
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -41,19 +41,19 @@ public final class Jurnal {
         return fisier;
     }
 
-    /** Ascultătorul primește fiecare rând nou (folosit de fereastra Swing pentru panoul de jurnal). */
+    /** Ascultatorul primeste fiecare rand nou (folosit de fereastra Swing pentru panoul de jurnal). */
     public void adaugaAscultator(Consumer<String> ascultator) {
         ascultatori.add(ascultator);
     }
 
-    /** Scrie un eveniment legat de o sarcină, de exemplu PORNIT, TERMINAT sau TIMEOUT. */
+    /** Scrie un eveniment legat de o sarcina, de exemplu PORNIT, TERMINAT sau TIMEOUT. */
     public synchronized void eveniment(Sarcina sarcina, String eveniment, String detalii) {
         String text = String.format("%-4s %-24s | %-10s | %s", "#" + sarcina.getId(),
                 scurteaza(sarcina.getNume(), 24), eveniment, detalii == null ? "" : detalii);
         scrie(text);
     }
 
-    /** Scrie un mesaj general, care nu ține de o singură sarcină. */
+    /** Scrie un mesaj general, care nu tine de o singura sarcina. */
     public synchronized void info(String mesaj) {
         scrie(mesaj);
     }
@@ -64,13 +64,13 @@ public final class Jurnal {
             Files.writeString(fisier, rand + System.lineSeparator(), StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
-            System.err.println("Nu pot scrie în jurnal: " + e.getMessage());
+            System.err.println("Nu pot scrie in jurnal: " + e.getMessage());
         }
         if (ecouInConsola) System.out.println(rand);
         for (Consumer<String> a : ascultatori) a.accept(rand);
     }
 
     private static String scurteaza(String text, int lungime) {
-        return text.length() <= lungime ? text : text.substring(0, lungime - 1) + "…";
+        return text.length() <= lungime ? text : text.substring(0, lungime - 1) + "...";
     }
 }

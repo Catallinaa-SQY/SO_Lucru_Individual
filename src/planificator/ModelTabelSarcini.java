@@ -8,12 +8,12 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * Modelul tabelului din fereastra principală. Se citește doar din firul Swing (EDT):
- * lista de rânduri este o copie făcută în {@link #reimprospateaza}.
+ * Modelul tabelului din fereastra principala. Se citeste doar din firul Swing (EDT):
+ * lista de randuri este o copie facuta in {@link #reimprospateaza}.
  */
 final class ModelTabelSarcini extends AbstractTableModel {
     private static final String[] COLOANE = {
-            "#", "Nume", "Declanșare", "Următoarea rulare", "Stare", "Rulări", "PID", "Cod ieșire", "Durată", "Comandă"
+            "#", "Nume", "Declansare", "Urmatoarea rulare", "Stare", "Rulari", "PID", "Cod iesire", "Durata", "Comanda"
     };
     static final int COL_STARE = 4;
     private static final DateTimeFormatter ORA = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -26,10 +26,10 @@ final class ModelTabelSarcini extends AbstractTableModel {
     }
 
     /**
-     * Ia lista curentă de sarcini. Dacă sarcinile sunt aceleași, se actualizează doar celulele,
-     * ca selecția utilizatorului să nu se piardă; altfel se reconstruiește tot tabelul.
+     * Ia lista curenta de sarcini. Daca sarcinile sunt aceleasi, se actualizeaza doar celulele,
+     * ca selectia utilizatorului sa nu se piarda; altfel se reconstruieste tot tabelul.
      *
-     * @return true dacă s-a schimbat structura (au apărut sau au dispărut sarcini)
+     * @return true daca s-a schimbat structura (au aparut sau au disparut sarcini)
      */
     boolean reimprospateaza() {
         List<Sarcina> noi = planificator.getSarcini();
@@ -105,13 +105,13 @@ final class ModelTabelSarcini extends AbstractTableModel {
     }
 
     private static String urmatoareaRulare(LocalDateTime t) {
-        if (t == null) return "—";
+        if (t == null) return "-";
         long sec = Duration.between(LocalDateTime.now(), t).toSeconds();
         String cat;
         if (sec <= 0) cat = "acum";
-        else if (sec < 60) cat = "în " + sec + " s";
-        else if (sec < 3600) cat = "în " + sec / 60 + " min " + sec % 60 + " s";
-        else cat = "în " + sec / 3600 + " h " + (sec % 3600) / 60 + " min";
+        else if (sec < 60) cat = "in " + sec + " s";
+        else if (sec < 3600) cat = "in " + sec / 60 + " min " + sec % 60 + " s";
+        else cat = "in " + sec / 3600 + " h " + (sec % 3600) / 60 + " min";
         return cat + " (" + ORA.format(t) + ")";
     }
 }

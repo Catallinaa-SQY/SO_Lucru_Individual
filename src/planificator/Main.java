@@ -10,13 +10,13 @@ import javax.swing.UIManager;
  * Punctul de intrare.
  *
  * <pre>
- * java -jar planificator.jar             interfața grafică
- * java -jar planificator.jar --consola   fără interfață: rulează sarcinile salvate și scrie jurnalul în consolă
- * java -jar planificator.jar --test      rulează scenariile de test
+ * java -jar planificator.jar             interfata grafica
+ * java -jar planificator.jar --consola   fara interfata: ruleaza sarcinile salvate si scrie jurnalul in consola
+ * java -jar planificator.jar --test      ruleaza scenariile de test
  * </pre>
  *
- * Datele (jurnalul, ieșirile proceselor, lista sarcinilor) stau în dosarul {@code date/},
- * sau în dosarul dat de variabila de mediu {@code PLANIFICATOR_DATE}.
+ * Datele (jurnalul, iesirile proceselor, lista sarcinilor) stau in dosarul {@code date/},
+ * sau in dosarul dat de variabila de mediu {@code PLANIFICATOR_DATE}.
  */
 public final class Main {
     private Main() {
@@ -50,7 +50,7 @@ public final class Main {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             } catch (Exception ignorat) {
-                // rămâne aspectul implicit
+                // ramane aspectul implicit
             }
             FereastraPrincipala f = new FereastraPrincipala(planificator, depozit);
             f.setVisible(true);
@@ -65,28 +65,28 @@ public final class Main {
         Planificator planificator = new Planificator(new ExecutorProces(date.resolve("iesiri")), jurnal);
         DepozitSarcini depozit = new DepozitSarcini(date.resolve("sarcini.properties"));
 
-        // Ctrl+C sau „docker stop” trimit un semnal de oprire; cârligul oprește curat procesele copil.
+        // Ctrl+C sau "docker stop" trimit un semnal de oprire; carligul opreste curat procesele copil.
         Runtime.getRuntime().addShutdownHook(new Thread(planificator::close, "oprire"));
 
-        jurnal.info("Planificatorul a pornit (mod consolă), PID " + ProcessHandle.current().pid());
+        jurnal.info("Planificatorul a pornit (mod consola), PID " + ProcessHandle.current().pid());
         List<Sarcina> sarcini = depozit.exista() ? incarcaSalvate(depozit, jurnal) : Exemple.creeaza();
-        if (!depozit.exista()) jurnal.info("Nu există " + depozit.getFisier() + ", încarc sarcinile de exemplu.");
+        if (!depozit.exista()) jurnal.info("Nu exista " + depozit.getFisier() + ", incarc sarcinile de exemplu.");
         for (Sarcina s : sarcini) {
             try {
                 planificator.adauga(s);
             } catch (RuntimeException e) {
-                jurnal.info("Nu am putut adăuga " + s + ": " + e.getMessage());
+                jurnal.info("Nu am putut adauga " + s + ": " + e.getMessage());
             }
         }
-        jurnal.info("Apasă Ctrl+C pentru oprire.");
-        Thread.currentThread().join(); // firul principal așteaptă; munca o fac firele planificatorului
+        jurnal.info("Apasa Ctrl+C pentru oprire.");
+        Thread.currentThread().join(); // firul principal asteapta; munca o fac firele planificatorului
     }
 
     private static List<Sarcina> incarcaSalvate(DepozitSarcini depozit, Jurnal jurnal) {
         if (!depozit.exista()) return List.of();
         try {
             List<Sarcina> s = depozit.incarca();
-            jurnal.info("Am încărcat " + s.size() + " sarcini din " + depozit.getFisier());
+            jurnal.info("Am incarcat " + s.size() + " sarcini din " + depozit.getFisier());
             return s;
         } catch (IOException | RuntimeException e) {
             jurnal.info("Nu pot citi " + depozit.getFisier() + ": " + e.getMessage());

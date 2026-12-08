@@ -6,20 +6,20 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * O sarcină: ce comandă rulează, când se declanșează și cât timp are voie să dureze.
+ * O sarcina: ce comanda ruleaza, cand se declanseaza si cat timp are voie sa dureze.
  *
- * <p>Câmpurile care descriu sarcina sunt finale și nu se schimbă după creare. Câmpurile de stare
- * sunt modificate de firele planificatorului și citite de firul Swing, de aceea sunt {@code volatile}
- * sau atomice: astfel orice fir vede imediat ultima valoare scrisă.</p>
+ * <p>Campurile care descriu sarcina sunt finale si nu se schimba dupa creare. Campurile de stare
+ * sunt modificate de firele planificatorului si citite de firul Swing, de aceea sunt {@code volatile}
+ * sau atomice: astfel orice fir vede imediat ultima valoare scrisa.</p>
  *
- * <p>Obiectele se creează prin metodele statice {@link #laInterval}, {@link #laMomentFix},
- * {@link #periodica} și {@link #conditionata}: fiecare primește doar parametrii tipului său.</p>
+ * <p>Obiectele se creeaza prin metodele statice {@link #laInterval}, {@link #laMomentFix},
+ * {@link #periodica} si {@link #conditionata}: fiecare primeste doar parametrii tipului sau.</p>
  */
 public final class Sarcina {
     private static final AtomicInteger URMATORUL_ID = new AtomicInteger(1);
     private static final DateTimeFormatter FORMAT_ORA = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
-    // ---- definiția sarcinii (nu se schimbă) ----
+    // ---- definitia sarcinii (nu se schimba) ----
     private final int id;
     private final String nume;
     private final String comanda;
@@ -30,12 +30,12 @@ public final class Sarcina {
     private final Integer dependentaId;
     private final long limitaSecunde;
 
-    // ---- starea, modificată din mai multe fire ----
+    // ---- starea, modificata din mai multe fire ----
     private volatile Stare stare = Stare.PROGRAMATA;
     private volatile RezultatExecutie ultimulRezultat;
     private volatile LocalDateTime urmatoareaRulare;
     private final AtomicInteger numarRulari = new AtomicInteger();
-    /** true cât timp procesul sarcinii rulează; împiedică două rulări simultane ale aceleiași sarcini. */
+    /** true cat timp procesul sarcinii ruleaza; impiedica doua rulari simultane ale aceleiasi sarcini. */
     private final AtomicBoolean ruleaza = new AtomicBoolean();
 
     private Sarcina(Integer id, String nume, String comanda, TipDeclansare tip, long intarziereSecunde,
@@ -44,37 +44,37 @@ public final class Sarcina {
             throw new IllegalArgumentException("Numele sarcinii nu poate fi gol.");
         }
         if (comanda == null || comanda.isBlank()) {
-            throw new IllegalArgumentException("Comanda nu poate fi goală.");
+            throw new IllegalArgumentException("Comanda nu poate fi goala.");
         }
         if (tip == null) {
-            throw new IllegalArgumentException("Lipsește tipul de declanșare.");
+            throw new IllegalArgumentException("Lipseste tipul de declansare.");
         }
         if (limitaSecunde <= 0) {
-            throw new IllegalArgumentException("Limita de timp trebuie să fie mai mare decât 0 secunde.");
+            throw new IllegalArgumentException("Limita de timp trebuie sa fie mai mare decat 0 secunde.");
         }
         switch (tip) {
             case INTERVAL -> {
                 if (intarziereSecunde < 0) {
-                    throw new IllegalArgumentException("Întârzierea nu poate fi negativă.");
+                    throw new IllegalArgumentException("Intarzierea nu poate fi negativa.");
                 }
             }
             case MOMENT_FIX -> {
                 if (oraFixa == null) {
-                    throw new IllegalArgumentException("Lipsește ora la care pornește sarcina.");
+                    throw new IllegalArgumentException("Lipseste ora la care porneste sarcina.");
                 }
             }
             case PERIODIC -> {
                 if (perioadaSecunde <= 0) {
-                    throw new IllegalArgumentException("Perioada trebuie să fie mai mare decât 0 secunde.");
+                    throw new IllegalArgumentException("Perioada trebuie sa fie mai mare decat 0 secunde.");
                 }
             }
             case CONDITIONAT -> {
                 if (dependentaId == null) {
-                    throw new IllegalArgumentException("O sarcină condiționată trebuie să depindă de altă sarcină.");
+                    throw new IllegalArgumentException("O sarcina conditionata trebuie sa depinda de alta sarcina.");
                 }
             }
         }
-        // Id-ul se generează abia după validare, ca o sarcină respinsă să nu consume un număr.
+        // Id-ul se genereaza abia dupa validare, ca o sarcina respinsa sa nu consume un numar.
         this.id = id != null ? id : URMATORUL_ID.getAndIncrement();
         this.nume = nume.trim();
         this.comanda = comanda.trim();
@@ -105,8 +105,8 @@ public final class Sarcina {
     }
 
     /**
-     * Reface o sarcină citită din fișier, cu id-ul ei original. Contorul de id-uri este mutat
-     * după acest id, ca sarcinile create ulterior să nu primească un număr deja folosit.
+     * Reface o sarcina citita din fisier, cu id-ul ei original. Contorul de id-uri este mutat
+     * dupa acest id, ca sarcinile create ulterior sa nu primeasca un numar deja folosit.
      */
     static Sarcina refacere(int id, String nume, String comanda, TipDeclansare tip, long intarziereSecunde,
                             LocalDateTime oraFixa, long perioadaSecunde, Integer dependentaId, long limitaSecunde) {
@@ -116,7 +116,7 @@ public final class Sarcina {
         return s;
     }
 
-    // ---------------------------------------------------------------- definiție
+    // ---------------------------------------------------------------- definitie
 
     public int getId() { return id; }
     public String getNume() { return nume; }
@@ -128,13 +128,13 @@ public final class Sarcina {
     public Integer getDependentaId() { return dependentaId; }
     public long getLimitaSecunde() { return limitaSecunde; }
 
-    /** Descrierea declanșării, afișată în tabel: „după 10 s”, „la fiecare 5 s” etc. */
+    /** Descrierea declansarii, afisata in tabel: "dupa 10 s", "la fiecare 5 s" etc. */
     public String descriereDeclansare() {
         return switch (tip) {
-            case INTERVAL -> "după " + intarziereSecunde + " s";
+            case INTERVAL -> "dupa " + intarziereSecunde + " s";
             case MOMENT_FIX -> "la " + FORMAT_ORA.format(oraFixa);
             case PERIODIC -> "la fiecare " + perioadaSecunde + " s";
-            case CONDITIONAT -> "după succesul #" + dependentaId;
+            case CONDITIONAT -> "dupa succesul #" + dependentaId;
         };
     }
 
@@ -152,9 +152,9 @@ public final class Sarcina {
     void marcheazaRulare() { numarRulari.incrementAndGet(); }
 
     /**
-     * Încearcă să marcheze sarcina ca pornită. Operația compareAndSet este atomică: dacă două fire
-     * o apelează în același timp, doar unul primește true. Așa o sarcină periodică lentă nu ajunge
-     * să ruleze în două exemplare.
+     * Incearca sa marcheze sarcina ca pornita. Operatia compareAndSet este atomica: daca doua fire
+     * o apeleaza in acelasi timp, doar unul primeste true. Asa o sarcina periodica lenta nu ajunge
+     * sa ruleze in doua exemplare.
      */
     boolean incearcaPornire() { return ruleaza.compareAndSet(false, true); }
 

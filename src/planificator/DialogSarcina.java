@@ -24,7 +24,7 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 
-/** Fereastra „Adaugă sarcină”. Validează datele și întoarce sarcina creată, sau null la anulare. */
+/** Fereastra "Adauga sarcina". Valideaza datele si intoarce sarcina creata, sau null la anulare. */
 final class DialogSarcina extends JDialog {
     private static final DateTimeFormatter DATA_ORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm[:ss]");
 
@@ -39,18 +39,18 @@ final class DialogSarcina extends JDialog {
     private Sarcina rezultat;
 
     private DialogSarcina(JFrame parinte, List<Sarcina> existente) {
-        super(parinte, "Adaugă sarcină", true);
+        super(parinte, "Adauga sarcina", true);
         dependenta = new JComboBox<>(existente.toArray(new Sarcina[0]));
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(BorderFactory.createEmptyBorder(12, 12, 4, 12));
         int r = 0;
         rand(form, r++, "Nume:", nume);
-        rand(form, r++, "Comandă:", comanda);
-        rand(form, r++, "Declanșare:", tip);
+        rand(form, r++, "Comanda:", comanda);
+        rand(form, r++, "Declansare:", tip);
         rand(form, r++, eticheta, parametru);
         rand(form, r++, new JLabel("Depinde de:"), dependenta);
-        rand(form, r++, "Limită de timp (s):", limita);
+        rand(form, r++, "Limita de timp (s):", limita);
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
         c.gridy = r;
@@ -60,11 +60,11 @@ final class DialogSarcina extends JDialog {
         form.add(ajutor, c);
 
         comanda.setToolTipText(ExecutorProces.WINDOWS
-                ? "Rulată prin cmd.exe /c, de ex.: ping -n 3 127.0.0.1"
-                : "Rulată prin sh -c, de ex.: ping -c 3 127.0.0.1");
+                ? "Rulata prin cmd.exe /c, de ex.: ping -n 3 127.0.0.1"
+                : "Rulata prin sh -c, de ex.: ping -c 3 127.0.0.1");
 
-        JButton ok = new JButton("Adaugă");
-        JButton anuleaza = new JButton("Anulează");
+        JButton ok = new JButton("Adauga");
+        JButton anuleaza = new JButton("Anuleaza");
         ok.addActionListener(e -> confirma());
         anuleaza.addActionListener(e -> dispose());
         JPanel butoane = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -82,10 +82,10 @@ final class DialogSarcina extends JDialog {
         setLocationRelativeTo(parinte);
     }
 
-    /** Deschide dialogul și întoarce sarcina creată, sau null dacă utilizatorul a anulat. */
+    /** Deschide dialogul si intoarce sarcina creata, sau null daca utilizatorul a anulat. */
     static Sarcina arata(JFrame parinte, List<Sarcina> existente) {
         DialogSarcina d = new DialogSarcina(parinte, existente);
-        d.setVisible(true); // modal: blochează până la închidere
+        d.setVisible(true); // modal: blocheaza pana la inchidere
         return d.rezultat;
     }
 
@@ -96,26 +96,26 @@ final class DialogSarcina extends JDialog {
         dependenta.setEnabled(conditionat);
         switch (t) {
             case INTERVAL -> {
-                eticheta.setText("Întârziere (s):");
+                eticheta.setText("Intarziere (s):");
                 parametru.setText("10");
-                ajutor.setText("Rulează o singură dată, după numărul de secunde dat.");
+                ajutor.setText("Ruleaza o singura data, dupa numarul de secunde dat.");
             }
             case MOMENT_FIX -> {
                 eticheta.setText("Ora (HH:mm[:ss]):");
                 parametru.setText(LocalTime.now().plusMinutes(1).withSecond(0).withNano(0).toString());
-                ajutor.setText("Azi la ora dată (mâine, dacă a trecut). Merge și „2026-12-24 18:00”.");
+                ajutor.setText("Azi la ora data (maine, daca a trecut). Merge si '2026-12-24 18:00'.");
             }
             case PERIODIC -> {
-                eticheta.setText("Perioadă (s):");
+                eticheta.setText("Perioada (s):");
                 parametru.setText("30");
-                ajutor.setText("Rulează repetat; dacă rularea anterioară nu s-a terminat, cea nouă e sărită.");
+                ajutor.setText("Ruleaza repetat; daca rularea anterioara nu s-a terminat, cea noua e sarita.");
             }
             case CONDITIONAT -> {
                 eticheta.setText("Parametru:");
                 parametru.setText("");
                 ajutor.setText(dependenta.getItemCount() == 0
-                        ? "Adaugă întâi sarcina de care depinde aceasta."
-                        : "Rulează de fiecare dată când sarcina aleasă se termină cu cod 0.");
+                        ? "Adauga intai sarcina de care depinde aceasta."
+                        : "Ruleaza de fiecare data cand sarcina aleasa se termina cu cod 0.");
             }
         }
     }
@@ -127,7 +127,7 @@ final class DialogSarcina extends JDialog {
             String n = nume.getText();
             String cmd = comanda.getText();
             rezultat = switch (t) {
-                case INTERVAL -> Sarcina.laInterval(n, cmd, numar(parametru.getText(), "Întârzierea"), lim);
+                case INTERVAL -> Sarcina.laInterval(n, cmd, numar(parametru.getText(), "Intarzierea"), lim);
                 case MOMENT_FIX -> Sarcina.laMomentFix(n, cmd, citesteOra(parametru.getText()), lim);
                 case PERIODIC -> Sarcina.periodica(n, cmd, numar(parametru.getText(), "Perioada"), lim);
                 case CONDITIONAT -> {
@@ -146,27 +146,27 @@ final class DialogSarcina extends JDialog {
         try {
             return Long.parseLong(text.trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(camp + " trebuie să fie un număr întreg de secunde.");
+            throw new IllegalArgumentException(camp + " trebuie sa fie un numar intreg de secunde.");
         }
     }
 
-    /** Acceptă „HH:mm”, „HH:mm:ss” sau „yyyy-MM-dd HH:mm[:ss]”. */
+    /** Accepta "HH:mm", "HH:mm:ss" sau "yyyy-MM-dd HH:mm[:ss]". */
     static LocalDateTime citesteOra(String text) {
         String t = text.trim();
         try {
             LocalDateTime dt = LocalDateTime.parse(t, DATA_ORA);
             if (!dt.isAfter(LocalDateTime.now())) {
-                throw new IllegalArgumentException("Data și ora alese au trecut deja.");
+                throw new IllegalArgumentException("Data si ora alese au trecut deja.");
             }
             return dt;
         } catch (DateTimeParseException ignorat) {
-            // nu e dată completă, încercăm doar ora
+            // nu e data completa, incercam doar ora
         }
         try {
             LocalDateTime dt = LocalDate.now().atTime(LocalTime.parse(t));
             return dt.isAfter(LocalDateTime.now()) ? dt : dt.plusDays(1);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Ora trebuie scrisă ca HH:mm, HH:mm:ss sau yyyy-MM-dd HH:mm.");
+            throw new IllegalArgumentException("Ora trebuie scrisa ca HH:mm, HH:mm:ss sau yyyy-MM-dd HH:mm.");
         }
     }
 

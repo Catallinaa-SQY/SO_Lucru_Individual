@@ -29,10 +29,10 @@ import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
 
 /**
- * Fereastra principală: tabelul sarcinilor, bara de butoane și panoul cu jurnalul.
+ * Fereastra principala: tabelul sarcinilor, bara de butoane si panoul cu jurnalul.
  *
- * <p>Regula din lucrarea nr. 1 rămâne: componentele Swing se modifică doar din firul Swing (EDT).
- * Planificatorul anunță schimbările din firele lui, iar fereastra le mută pe EDT cu
+ * <p>Regula din lucrarea nr. 1 ramane: componentele Swing se modifica doar din firul Swing (EDT).
+ * Planificatorul anunta schimbarile din firele lui, iar fereastra le muta pe EDT cu
  * {@link SwingUtilities#invokeLater}.</p>
  */
 public final class FereastraPrincipala extends JFrame {
@@ -44,15 +44,15 @@ public final class FereastraPrincipala extends JFrame {
     private final JTable tabel;
     private final JTextArea jurnalText = new JTextArea();
     private final JLabel bara = new JLabel(" ");
-    private final JButton pornesteAcum = new JButton("Pornește acum");
-    private final JButton opreste = new JButton("Oprește");
-    private final JButton sterge = new JButton("Șterge");
-    private final JButton iesire = new JButton("Vezi ieșirea");
-    /** Evită să punem în coada EDT zeci de reîmprospătări când multe sarcini se schimbă deodată. */
+    private final JButton pornesteAcum = new JButton("Porneste acum");
+    private final JButton opreste = new JButton("Opreste");
+    private final JButton sterge = new JButton("Sterge");
+    private final JButton iesire = new JButton("Vezi iesirea");
+    /** Evita sa punem in coada EDT zeci de reimprospatari cand multe sarcini se schimba deodata. */
     private volatile boolean reimprospatarePlanificata;
 
     public FereastraPrincipala(Planificator planificator, DepozitSarcini depozit) {
-        super("Planificator de sarcini — Sisteme de operare");
+        super("Planificator de sarcini - Sisteme de operare");
         this.planificator = planificator;
         this.depozit = depozit;
         this.model = new ModelTabelSarcini(planificator);
@@ -84,11 +84,11 @@ public final class FereastraPrincipala extends JFrame {
         continut.add(bara, BorderLayout.SOUTH);
         setContentPane(continut);
 
-        // Planificatorul și jurnalul vorbesc din firele lor; trecem pe EDT.
+        // Planificatorul si jurnalul vorbesc din firele lor; trecem pe EDT.
         planificator.adaugaAscultator(this::cereReimprospatare);
         planificator.getJurnal().adaugaAscultator(rand -> SwingUtilities.invokeLater(() -> adaugaInJurnal(rand)));
 
-        // Coloana „Următoarea rulare” arată un numărător invers, așa că reîmprospătăm o dată pe secundă.
+        // Coloana "Urmatoarea rulare" arata un numarator invers, asa ca reimprospatam o data pe secunda.
         new Timer(1000, e -> reimprospateaza()).start();
 
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -108,9 +108,9 @@ public final class FereastraPrincipala extends JFrame {
     private JToolBar creeazaBaraButoane() {
         JToolBar tb = new JToolBar();
         tb.setFloatable(false);
-        JButton adauga = new JButton("Adaugă…");
-        JButton exemple = new JButton("Încarcă exemple");
-        JButton salveaza = new JButton("Salvează");
+        JButton adauga = new JButton("Adauga...");
+        JButton exemple = new JButton("Incarca exemple");
+        JButton salveaza = new JButton("Salveaza");
 
         adauga.addActionListener(e -> adauga());
         pornesteAcum.addActionListener(e -> cuSarcinaSelectata(s -> planificator.pornesteAcum(s.getId())));
@@ -132,7 +132,7 @@ public final class FereastraPrincipala extends JFrame {
         return tb;
     }
 
-    // ================================================================ acțiuni
+    // ================================================================ actiuni
 
     private void adauga() {
         Sarcina s = DialogSarcina.arata(this, planificator.getSarcini());
@@ -150,13 +150,13 @@ public final class FereastraPrincipala extends JFrame {
             try {
                 planificator.adauga(s);
             } catch (RuntimeException ex) {
-                planificator.getJurnal().info("Nu am putut adăuga " + s + ": " + ex.getMessage());
+                planificator.getJurnal().info("Nu am putut adauga " + s + ": " + ex.getMessage());
             }
         }
     }
 
     private void stergeSarcina(Sarcina s) {
-        int r = JOptionPane.showConfirmDialog(this, "Ștergi sarcina " + s + "?", "Confirmare",
+        int r = JOptionPane.showConfirmDialog(this, "Stergi sarcina " + s + "?", "Confirmare",
                 JOptionPane.YES_NO_OPTION);
         if (r == JOptionPane.YES_OPTION) planificator.sterge(s.getId());
     }
@@ -164,7 +164,7 @@ public final class FereastraPrincipala extends JFrame {
     private void arataIesirea(Sarcina s) {
         RezultatExecutie r = s.getUltimulRezultat();
         if (r == null) {
-            JOptionPane.showMessageDialog(this, "Sarcina nu a rulat încă.");
+            JOptionPane.showMessageDialog(this, "Sarcina nu a rulat inca.");
             return;
         }
         String text;
@@ -173,7 +173,7 @@ public final class FereastraPrincipala extends JFrame {
         } else {
             try {
                 byte[] octeti = Files.readAllBytes(r.fisierIesire());
-                // cmd.exe scrie în codificarea consolei, nu în UTF-8.
+                // cmd.exe scrie in codificarea consolei, nu in UTF-8.
                 text = new String(octeti, codificareConsola());
                 if (text.isBlank()) text = "(procesul nu a scris nimic)";
             } catch (IOException ex) {
@@ -184,7 +184,7 @@ public final class FereastraPrincipala extends JFrame {
         zona.setEditable(false);
         zona.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         JOptionPane.showMessageDialog(this, new JScrollPane(zona),
-                "Ieșirea ultimei rulări: " + s + (r.fisierIesire() == null ? "" : " — " + r.fisierIesire()),
+                "Iesirea ultimei rulari: " + s + (r.fisierIesire() == null ? "" : " - " + r.fisierIesire()),
                 JOptionPane.PLAIN_MESSAGE);
     }
 
@@ -200,8 +200,8 @@ public final class FereastraPrincipala extends JFrame {
     private boolean salveaza(boolean anunta) {
         try {
             depozit.salveaza(planificator.getSarcini());
-            planificator.getJurnal().info("Sarcinile au fost salvate în " + depozit.getFisier());
-            if (anunta) JOptionPane.showMessageDialog(this, "Am salvat în " + depozit.getFisier().toAbsolutePath());
+            planificator.getJurnal().info("Sarcinile au fost salvate in " + depozit.getFisier());
+            if (anunta) JOptionPane.showMessageDialog(this, "Am salvat in " + depozit.getFisier().toAbsolutePath());
             return true;
         } catch (IOException ex) {
             eroare(ex);
@@ -211,8 +211,8 @@ public final class FereastraPrincipala extends JFrame {
 
     private void inchide() {
         salveaza(false);
-        setTitle(getTitle() + " — se închide…");
-        // Oprirea proceselor poate dura câteva secunde, așa că nu o facem pe EDT.
+        setTitle(getTitle() + " - se inchide...");
+        // Oprirea proceselor poate dura cateva secunde, asa ca nu o facem pe EDT.
         Thread t = new Thread(() -> {
             planificator.close();
             SwingUtilities.invokeLater(() -> {
@@ -223,7 +223,7 @@ public final class FereastraPrincipala extends JFrame {
         t.start();
     }
 
-    // ================================================================ reîmprospătare
+    // ================================================================ reimprospatare
 
     private void cereReimprospatare() {
         if (reimprospatarePlanificata) return;
@@ -241,8 +241,8 @@ public final class FereastraPrincipala extends JFrame {
         List<Sarcina> toate = planificator.getSarcini();
         long programate = toate.stream().filter(s -> s.getUrmatoareaRulare() != null).count();
         bara.setText("Sarcini: " + toate.size() + "   |   Programate: " + programate
-                + "   |   În execuție: " + planificator.numarInExecutie()
-                + "   |   Fișier sarcini: " + depozit.getFisier().toAbsolutePath());
+                + "   |   In executie: " + planificator.numarInExecutie()
+                + "   |   Fisier sarcini: " + depozit.getFisier().toAbsolutePath());
     }
 
     private void actualizeazaButoane() {
@@ -287,7 +287,7 @@ public final class FereastraPrincipala extends JFrame {
         JOptionPane.showMessageDialog(this, ex.getMessage(), "Eroare", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Colorează celula „Stare”, ca la indicatorul verde din TimerConditionat (Lab 1). */
+    /** Coloreaza celula "Stare", ca la indicatorul verde din TimerConditionat (Lab 1). */
     private static final class RandareStare extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object valoare, boolean selectat,

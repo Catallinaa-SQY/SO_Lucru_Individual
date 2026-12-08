@@ -18,20 +18,20 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Inima aplicației: ține lista sarcinilor, le programează și le pornește procesele.
+ * Inima aplicatiei: tine lista sarcinilor, le programeaza si le porneste procesele.
  *
- * <p>Sunt folosite două grupuri de fire:</p>
+ * <p>Sunt folosite doua grupuri de fire:</p>
  * <ul>
- *   <li><b>ceasul</b> ({@link ScheduledExecutorService}) măsoară timpul și declanșează sarcinile.
- *       Firele lui nu așteaptă niciodată un proces, doar trimit munca mai departe, așa că o sarcină
- *       lentă nu poate întârzia declanșarea celorlalte;</li>
- *   <li><b>lucrătorii</b> (un pool cu număr variabil de fire) pornesc procesele și le așteaptă
- *       terminarea. Fiecare proces aflat în execuție ocupă un fir lucrător.</li>
+ *   <li><b>ceasul</b> ({@link ScheduledExecutorService}) masoara timpul si declanseaza sarcinile.
+ *       Firele lui nu asteapta niciodata un proces, doar trimit munca mai departe, asa ca o sarcina
+ *       lenta nu poate intarzia declansarea celorlalte;</li>
+ *   <li><b>lucratorii</b> (un pool cu numar variabil de fire) pornesc procesele si le asteapta
+ *       terminarea. Fiecare proces aflat in executie ocupa un fir lucrator.</li>
  * </ul>
  *
- * <p>Spre deosebire de {@code java.util.Timer} din lucrarea nr. 1, care are un singur fir și se
- * oprește definitiv la prima excepție necapturată, executorul are mai multe fire și o excepție
- * afectează doar sarcina în care a apărut.</p>
+ * <p>Spre deosebire de {@code java.util.Timer} din lucrarea nr. 1, care are un singur fir si se
+ * opreste definitiv la prima exceptie necapturata, executorul are mai multe fire si o exceptie
+ * afecteaza doar sarcina in care a aparut.</p>
  */
 public final class Planificator implements AutoCloseable {
     private final ExecutorProces executor;
@@ -40,13 +40,13 @@ public final class Planificator implements AutoCloseable {
     private final ScheduledExecutorService ceas = Executors.newScheduledThreadPool(2, fabricaFire("ceas"));
     private final ExecutorService lucratori = Executors.newCachedThreadPool(fabricaFire("lucrator"));
 
-    /** Sarcinile, ordonate după id. ConcurrentSkipListMap permite citiri și scrieri din fire diferite. */
+    /** Sarcinile, ordonate dupa id. ConcurrentSkipListMap permite citiri si scrieri din fire diferite. */
     private final Map<Integer, Sarcina> sarcini = new ConcurrentSkipListMap<>();
-    /** Programările active la ceas; anularea lor oprește declanșările viitoare. */
+    /** Programarile active la ceas; anularea lor opreste declansarile viitoare. */
     private final Map<Integer, ScheduledFuture<?>> programari = new ConcurrentHashMap<>();
-    /** Procesele aflate acum în execuție, după id-ul sarcinii. */
+    /** Procesele aflate acum in executie, dupa id-ul sarcinii. */
     private final Map<Integer, Process> active = new ConcurrentHashMap<>();
-    /** Sarcinile oprite de utilizator în timpul rulării (rezultatul lor devine ANULATA, nu ESUATA). */
+    /** Sarcinile oprite de utilizator in timpul rularii (rezultatul lor devine ANULATA, nu ESUATA). */
     private final Set<Integer> opriteManual = ConcurrentHashMap.newKeySet();
     private final List<Runnable> ascultatori = new CopyOnWriteArrayList<>();
     private volatile boolean inchis;
@@ -56,7 +56,7 @@ public final class Planificator implements AutoCloseable {
         this.jurnal = jurnal;
     }
 
-    /** Ascultătorul este anunțat după fiecare schimbare (sarcină nouă, stare nouă, ștergere). */
+    /** Ascultatorul este anuntat dupa fiecare schimbare (sarcina noua, stare noua, stergere). */
     public void adaugaAscultator(Runnable ascultator) {
         ascultatori.add(ascultator);
     }
@@ -65,7 +65,7 @@ public final class Planificator implements AutoCloseable {
         return jurnal;
     }
 
-    /** Copie a listei de sarcini, ordonată după id. */
+    /** Copie a listei de sarcini, ordonata dupa id. */
     public List<Sarcina> getSarcini() {
         return new ArrayList<>(sarcini.values());
     }
@@ -74,7 +74,7 @@ public final class Planificator implements AutoCloseable {
         return sarcini.get(id);
     }
 
-    /** PID-ul procesului care rulează acum pentru sarcina dată, sau -1. */
+    /** PID-ul procesului care ruleaza acum pentru sarcina data, sau -1. */
     public long pidActiv(int id) {
         Process p = active.get(id);
         return p == null ? -1 : p.pid();
@@ -84,31 +84,31 @@ public final class Planificator implements AutoCloseable {
         return active.size();
     }
 
-    // ================================================================ operații publice
+    // ================================================================ operatii publice
 
     public void adauga(Sarcina s) {
-        if (inchis) throw new IllegalStateException("Planificatorul este închis.");
+        if (inchis) throw new IllegalStateException("Planificatorul este inchis.");
         if (s.getTip() == TipDeclansare.CONDITIONAT) {
             Integer dep = s.getDependentaId();
             if (!sarcini.containsKey(dep)) {
-                throw new IllegalArgumentException("Sarcina #" + dep + ", de care depinde aceasta, nu există.");
+                throw new IllegalArgumentException("Sarcina #" + dep + ", de care depinde aceasta, nu exista.");
             }
         }
         if (sarcini.putIfAbsent(s.getId(), s) != null) {
-            throw new IllegalArgumentException("Există deja o sarcină cu id-ul #" + s.getId() + ".");
+            throw new IllegalArgumentException("Exista deja o sarcina cu id-ul #" + s.getId() + ".");
         }
         jurnal.eveniment(s, "ADAUGATA", s.getTip() + ", " + s.descriereDeclansare()
-                + ", limită " + s.getLimitaSecunde() + " s, comanda: " + s.getComanda());
+                + ", limita " + s.getLimitaSecunde() + " s, comanda: " + s.getComanda());
         programeaza(s);
         notifica();
     }
 
-    /** Pornește sarcina imediat, indiferent de programare (butonul „Pornește acum”). */
+    /** Porneste sarcina imediat, indiferent de programare (butonul "Porneste acum"). */
     public void pornesteAcum(int id) {
         Sarcina s = cere(id);
-        jurnal.eveniment(s, "MANUAL", "pornire cerută de utilizator");
+        jurnal.eveniment(s, "MANUAL", "pornire ceruta de utilizator");
         if (s.getTip() != TipDeclansare.PERIODIC) {
-            // Pentru o sarcină care rulează o singură dată, pornirea manuală înlocuiește programarea.
+            // Pentru o sarcina care ruleaza o singura data, pornirea manuala inlocuieste programarea.
             ScheduledFuture<?> f = programari.remove(id);
             if (f != null) f.cancel(false);
             s.setUrmatoareaRulare(null);
@@ -117,9 +117,9 @@ public final class Planificator implements AutoCloseable {
     }
 
     /**
-     * Anulează programarea sarcinii și, dacă procesul ei rulează, îl oprește.
-     * Oprirea poate dura câteva secunde (vezi {@link ExecutorProces#opresteArbore}),
-     * de aceea se face pe un fir lucrător și nu blochează interfața.
+     * Anuleaza programarea sarcinii si, daca procesul ei ruleaza, il opreste.
+     * Oprirea poate dura cateva secunde (vezi {@link ExecutorProces#opresteArbore}),
+     * de aceea se face pe un fir lucrator si nu blocheaza interfata.
      */
     public void opreste(int id) {
         Sarcina s = cere(id);
@@ -134,17 +134,17 @@ public final class Planificator implements AutoCloseable {
             lucratori.submit(() -> ExecutorProces.opresteArbore(p));
         } else {
             s.setStare(Stare.ANULATA);
-            jurnal.eveniment(s, "ANULATA", "programarea a fost anulată");
+            jurnal.eveniment(s, "ANULATA", "programarea a fost anulata");
         }
         notifica();
     }
 
-    /** Șterge sarcina. Nu e permis dacă o altă sarcină depinde de ea. */
+    /** Sterge sarcina. Nu e permis daca o alta sarcina depinde de ea. */
     public void sterge(int id) {
         Sarcina s = cere(id);
         for (Sarcina alta : sarcini.values()) {
             if (alta.getTip() == TipDeclansare.CONDITIONAT && alta.getDependentaId() == id) {
-                throw new IllegalStateException("Nu pot șterge " + s + ": sarcina " + alta + " depinde de ea.");
+                throw new IllegalStateException("Nu pot sterge " + s + ": sarcina " + alta + " depinde de ea.");
             }
         }
         if (programari.containsKey(id) || active.containsKey(id)) opreste(id);
@@ -160,7 +160,7 @@ public final class Planificator implements AutoCloseable {
         programari.values().forEach(f -> f.cancel(false));
         programari.clear();
         ceas.shutdownNow();
-        // Întreruperea face ca lucrătorii să iasă din waitFor și să-și oprească procesele.
+        // Intreruperea face ca lucratorii sa iasa din waitFor si sa-si opreasca procesele.
         lucratori.shutdownNow();
         try {
             if (!lucratori.awaitTermination(10, TimeUnit.SECONDS)) {
@@ -189,16 +189,16 @@ public final class Planificator implements AutoCloseable {
             case PERIODIC -> {
                 long p = s.getPerioadaSecunde();
                 s.setUrmatoareaRulare(LocalDateTime.now().plusSeconds(p));
-                // scheduleAtFixedRate păstrează ritmul: rulările sunt la t0+p, t0+2p, ... chiar dacă una
-                // întârzie. Cu scheduleWithFixedDelay pauza s-ar măsura de la sfârșitul rulării anterioare,
-                // iar ritmul ar „aluneca” în timp.
+                // scheduleAtFixedRate pastreaza ritmul: rularile sunt la t0+p, t0+2p, ... chiar daca una
+                // intarzie. Cu scheduleWithFixedDelay pauza s-ar masura de la sfarsitul rularii anterioare,
+                // iar ritmul ar "aluneca" in timp.
                 programari.put(s.getId(), ceas.scheduleAtFixedRate(() -> declanseaza(s, true), p, p, TimeUnit.SECONDS));
             }
             case CONDITIONAT -> {
-                // Nu verificăm periodic, ca TimerConditionat din Lab 1 (la 300 ms). Sarcina este pornită
-                // de evenimentul „dependența s-a terminat cu succes”, în metoda executa().
+                // Nu verificam periodic, ca TimerConditionat din Lab 1 (la 300 ms). Sarcina este pornita
+                // de evenimentul "dependenta s-a terminat cu succes", in metoda executa().
                 s.setUrmatoareaRulare(null);
-                jurnal.eveniment(s, "ASTEAPTA", "pornește după succesul sarcinii #" + s.getDependentaId());
+                jurnal.eveniment(s, "ASTEAPTA", "porneste dupa succesul sarcinii #" + s.getDependentaId());
             }
         }
     }
@@ -209,8 +209,8 @@ public final class Planificator implements AutoCloseable {
     }
 
     /**
-     * Rulează pe firul ceasului ({@code dinCeas}) sau pe firul care a cerut pornirea. Nu așteaptă procesul,
-     * doar îl trimite unui lucrător, așa că firul ceasului se eliberează imediat.
+     * Ruleaza pe firul ceasului ({@code dinCeas}) sau pe firul care a cerut pornirea. Nu asteapta procesul,
+     * doar il trimite unui lucrator, asa ca firul ceasului se elibereaza imediat.
      */
     private void declanseaza(Sarcina s, boolean dinCeas) {
         if (inchis) return;
@@ -223,18 +223,18 @@ public final class Planificator implements AutoCloseable {
             }
         }
         if (!s.incearcaPornire()) {
-            jurnal.eveniment(s, "SARITA", "rularea anterioară nu s-a terminat încă");
+            jurnal.eveniment(s, "SARITA", "rularea anterioara nu s-a terminat inca");
             notifica();
             return;
         }
         try {
             lucratori.submit(() -> executa(s));
         } catch (java.util.concurrent.RejectedExecutionException e) {
-            s.terminaRulare(); // planificatorul tocmai se închide
+            s.terminaRulare(); // planificatorul tocmai se inchide
         }
     }
 
-    /** Rulează pe un fir lucrător: pornește procesul, îl așteaptă, apoi stabilește starea. */
+    /** Ruleaza pe un fir lucrator: porneste procesul, il asteapta, apoi stabileste starea. */
     private void executa(Sarcina s) {
         int id = s.getId();
         s.setStare(Stare.IN_EXECUTIE);
@@ -250,7 +250,7 @@ public final class Planificator implements AutoCloseable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             s.setStare(Stare.ANULATA);
-            jurnal.eveniment(s, "INTRERUPT", "procesul a fost oprit la închiderea planificatorului");
+            jurnal.eveniment(s, "INTRERUPT", "procesul a fost oprit la inchiderea planificatorului");
             return;
         } catch (RuntimeException e) {
             r = RezultatExecutie.esecLaPornire(LocalDateTime.now(), e.toString());
@@ -268,7 +268,7 @@ public final class Planificator implements AutoCloseable {
         if (opriteManual.remove(id)) {
             noua = Stare.ANULATA;
             eveniment = "OPRITA";
-            detalii = "oprită de utilizator după " + r.durataMs() + " ms";
+            detalii = "oprita de utilizator dupa " + r.durataMs() + " ms";
         } else if (r.eroare() != null) {
             noua = Stare.ESUATA;
             eveniment = "EROARE";
@@ -276,7 +276,7 @@ public final class Planificator implements AutoCloseable {
         } else if (r.oprireLaTimeout()) {
             noua = Stare.OPRITA_TIMEOUT;
             eveniment = "TIMEOUT";
-            detalii = "pid=" + r.pid() + " a depășit limita de " + s.getLimitaSecunde() + " s și a fost oprit";
+            detalii = "pid=" + r.pid() + " a depasit limita de " + s.getLimitaSecunde() + " s si a fost oprit";
         } else if (r.codIesire() == 0) {
             noua = Stare.FINALIZATA;
             eveniment = "TERMINAT";
@@ -293,7 +293,7 @@ public final class Planificator implements AutoCloseable {
         declanseazaDependente(s, r.succes());
     }
 
-    /** Pornește sarcinile condiționate care așteaptă terminarea sarcinii date. */
+    /** Porneste sarcinile conditionate care asteapta terminarea sarcinii date. */
     private void declanseazaDependente(Sarcina parinte, boolean succes) {
         for (Sarcina s : sarcini.values()) {
             if (s.getTip() != TipDeclansare.CONDITIONAT || s.getDependentaId() != parinte.getId()) continue;
@@ -311,7 +311,7 @@ public final class Planificator implements AutoCloseable {
 
     private Sarcina cere(int id) {
         Sarcina s = sarcini.get(id);
-        if (s == null) throw new IllegalArgumentException("Sarcina #" + id + " nu există.");
+        if (s == null) throw new IllegalArgumentException("Sarcina #" + id + " nu exista.");
         return s;
     }
 
@@ -319,7 +319,7 @@ public final class Planificator implements AutoCloseable {
         for (Runnable a : ascultatori) a.run();
     }
 
-    /** Firele primesc nume clare (utile în jstack sau în managerul de activități) și sunt de tip daemon. */
+    /** Firele primesc nume clare (utile in jstack sau in managerul de activitati) si sunt de tip daemon. */
     private static ThreadFactory fabricaFire(String prefix) {
         AtomicInteger n = new AtomicInteger(1);
         return r -> {

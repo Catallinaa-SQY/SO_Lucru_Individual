@@ -1,97 +1,97 @@
 # Planificator de sarcini
 
-Lucrare individuală la disciplina „Sisteme de operare”. Este un mini planificator de sarcini, asemănător cu Task Scheduler din Windows sau cu `cron` din Linux. Programul pornește procese reale la momentul potrivit, le urmărește (PID, durată, cod de ieșire), le oprește dacă depășesc limita de timp și scrie totul într-un jurnal.
+Lucrare individuala la disciplina "Sisteme de operare". Este un mini planificator de sarcini, asemanator cu Task Scheduler din Windows sau cu `cron` din Linux. Programul porneste procese reale la momentul potrivit, le urmareste (PID, durata, cod de iesire), le opreste daca depasesc limita de timp si scrie totul intr-un jurnal.
 
-Lucrarea continuă trei laboratoare:
+Lucrarea continua trei laboratoare:
 
 | Laborator | Ce am preluat |
 |---|---|
-| Lab 1: timere în Java Swing | cele patru tipuri de declanșare: interval, moment fix, periodic, condiționat |
-| Lab 5: lansarea proceselor | `ProcessBuilder`, PID, așteptarea procesului, oprirea la expirarea timpului |
-| Lab 7: Docker | imagine în două etape și interfața grafică afișată în browser prin noVNC |
+| Lab 1: timere in Java Swing | cele patru tipuri de declansare: interval, moment fix, periodic, conditionat |
+| Lab 5: lansarea proceselor | `ProcessBuilder`, PID, asteptarea procesului, oprirea la expirarea timpului |
+| Lab 7: Docker | imagine in doua etape si interfata grafica afisata in browser prin noVNC |
 
 ## Pornire
 
-Ai nevoie de JDK 21 sau mai nou (proiectul a fost testat cu Temurin 25.0.3 pe Windows 11). Nu folosește biblioteci externe.
+Ai nevoie de JDK 21 sau mai nou (proiectul a fost testat cu Temurin 25.0.3 pe Windows 11). Nu foloseste biblioteci externe.
 
 ```bat
-compileaza.bat              :: compilează și creează planificator.jar
-porneste.bat                :: interfața grafică
+compileaza.bat              :: compileaza si creeaza planificator.jar
+porneste.bat                :: interfata grafica
 porneste.bat --test         :: cele 10 scenarii de test
-porneste.bat --consola      :: fără interfață, jurnalul apare în consolă
+porneste.bat --consola      :: fara interfata, jurnalul apare in consola
 ```
 
-Dacă vrei fără scripturi:
+Daca vrei fara scripturi:
 
 ```bat
 javac -encoding UTF-8 -d out src\planificator\*.java
 java -cp out planificator.Main            :: --gui (implicit), --consola sau --test
 ```
 
-Datele programului stau în dosarul `date\`, sau în dosarul dat de variabila de mediu `PLANIFICATOR_DATE`:
+Datele programului stau in dosarul `date\`, sau in dosarul dat de variabila de mediu `PLANIFICATOR_DATE`:
 
-- `jurnal.log` conține toate evenimentele;
-- `iesiri\sarcina-<id>-<moment>.txt` conține ieșirea fiecărei rulări (stdout și stderr);
-- `sarcini.properties` este lista sarcinilor, salvată la închidere sau cu butonul „Salvează”.
+- `jurnal.log` contine toate evenimentele;
+- `iesiri\sarcina-<id>-<moment>.txt` contine iesirea fiecarei rulari (stdout si stderr);
+- `sarcini.properties` este lista sarcinilor, salvata la inchidere sau cu butonul "Salveaza".
 
-## Cum se folosește
+## Cum se foloseste
 
-1. **Adaugă…**: completezi nume, comandă, tip de declanșare, parametru și limită de timp. Comanda este rulată prin `cmd.exe /c` pe Windows și prin `sh -c` pe Linux, deci merg și `echo`, `dir`, `&&` sau `>`.
-2. **Încarcă exemple**: adaugă șase sarcini demonstrative, care trec prin toate stările.
-3. **Pornește acum**, **Oprește**, **Șterge**: acționează asupra sarcinii selectate.
-4. **Vezi ieșirea**: afișează ce a scris procesul la ultima rulare.
+1. **Adauga...**: completezi nume, comanda, tip de declansare, parametru si limita de timp. Comanda este rulata prin `cmd.exe /c` pe Windows si prin `sh -c` pe Linux, deci merg si `echo`, `dir`, `&&` sau `>`.
+2. **Incarca exemple**: adauga sase sarcini demonstrative, care trec prin toate starile.
+3. **Porneste acum**, **Opreste**, **Sterge**: actioneaza asupra sarcinii selectate.
+4. **Vezi iesirea**: afiseaza ce a scris procesul la ultima rulare.
 
 | Tip | Parametru | Comportament |
 |---|---|---|
-| După interval | secunde | o singură rulare, după întârzierea dată |
-| La moment fix | `HH:mm`, `HH:mm:ss` sau `yyyy-MM-dd HH:mm` | o singură rulare, la ora dată (mâine, dacă ora de azi a trecut) |
-| Periodic | secunde | rulare repetată; dacă rularea anterioară nu s-a terminat, cea nouă este sărită |
-| Condiționat | sarcina de care depinde | rulează de fiecare dată când acea sarcină se termină cu codul 0 |
+| Dupa interval | secunde | o singura rulare, dupa intarzierea data |
+| La moment fix | `HH:mm`, `HH:mm:ss` sau `yyyy-MM-dd HH:mm` | o singura rulare, la ora data (maine, daca ora de azi a trecut) |
+| Periodic | secunde | rulare repetata; daca rularea anterioara nu s-a terminat, cea noua este sarita |
+| Conditionat | sarcina de care depinde | ruleaza de fiecare data cand acea sarcina se termina cu codul 0 |
 
-Stările unei sarcini: Programată → În execuție → Finalizată / Eșuată / Oprită (timeout) / Anulată.
+Starile unei sarcini: Programata -> In executie -> Finalizata / Esuata / Oprita (timeout) / Anulata.
 
 ## Structura codului
 
 ```
 src/planificator/
-  TipDeclansare.java       cele 4 tipuri de declanșare
-  Stare.java               stările unei sarcini
-  Sarcina.java             definiția și starea unei sarcini; metode de fabricare cu validare
-  RezultatExecutie.java    PID, durată, cod de ieșire, timeout, fișierul de ieșire
-  ExecutorProces.java      ProcessBuilder, waitFor cu limită, oprirea arborelui de procese
-  Planificator.java        ScheduledExecutorService (ceasul) + pool de lucrători; dependențe
-  Jurnal.java              jurnal sincronizat (secțiune critică)
-  DepozitSarcini.java      salvare și încărcare (.properties, UTF-8)
+  TipDeclansare.java       cele 4 tipuri de declansare
+  Stare.java               starile unei sarcini
+  Sarcina.java             definitia si starea unei sarcini; metode de fabricare cu validare
+  RezultatExecutie.java    PID, durata, cod de iesire, timeout, fisierul de iesire
+  ExecutorProces.java      ProcessBuilder, waitFor cu limita, oprirea arborelui de procese
+  Planificator.java        ScheduledExecutorService (ceasul) + pool de lucratori; dependente
+  Jurnal.java              jurnal sincronizat (sectiune critica)
+  DepozitSarcini.java      salvare si incarcare (.properties, UTF-8)
   Exemple.java             sarcinile demonstrative
-  FereastraPrincipala.java interfața Swing (tabel, butoane, jurnal)
+  FereastraPrincipala.java interfata Swing (tabel, butoane, jurnal)
   ModelTabelSarcini.java   modelul tabelului
-  DialogSarcina.java       formularul „Adaugă sarcină”
-  Main.java                modurile --gui, --consola și --test
+  DialogSarcina.java       formularul "Adauga sarcina"
+  Main.java                modurile --gui, --consola si --test
   TestScenarii.java        10 scenarii de test cu procese reale
 ```
 
-## Decizii de proiectare (de discutat în raport)
+## Decizii de proiectare (de discutat in raport)
 
-- **`ScheduledExecutorService` în loc de `java.util.Timer` (Lab 1).** `Timer` are un singur fir: o sarcină lentă le întârzie pe toate, iar o excepție necapturată îl oprește definitiv. Aici „ceasul” are două fire și doar declanșează sarcinile, iar procesele sunt așteptate de un pool separat de lucrători.
-- **Evenimente în loc de interogare repetată.** `TimerConditionat` din Lab 1 verifica starea la fiecare 300 ms. Aici sarcina condiționată este pornită direct de evenimentul „dependența s-a terminat cu cod 0”, fără nicio interogare repetată.
-- **`scheduleAtFixedRate`.** Ritmul rămâne fix (t₀+p, t₀+2p, …). O rulare care s-ar suprapune peste cea anterioară este sărită printr-un `compareAndSet` atomic, iar evenimentul apare în jurnal ca `SARITA`.
-- **Oprirea arborelui de procese.** Procesul pornit este interpretorul (`cmd.exe` sau `sh`), iar comanda reală (`ping`) este copilul lui. La timeout se citește întâi lista descendenților, apoi sunt opriți toți, întâi cu `destroy()`, iar după 3 s cu `destroyForcibly()`. Altfel copilul ar rămâne orfan.
-- **Ieșirea în fișier, nu prin pipe.** Un pipe pe care nu-l golește nimeni se umple, iar procesul se blochează. Cu `redirectOutput(file)` sistemul de operare scrie direct în fișier.
-- **Sincronizare.** `Jurnal` folosește metode `synchronized`. Starea sarcinilor este `volatile`, iar colecțiile sunt concurente (`ConcurrentSkipListMap`, `ConcurrentHashMap`, `CopyOnWriteArrayList`). Interfața este modificată doar prin `SwingUtilities.invokeLater`.
+- **`ScheduledExecutorService` in loc de `java.util.Timer` (Lab 1).** `Timer` are un singur fir: o sarcina lenta le intarzie pe toate, iar o exceptie necapturata il opreste definitiv. Aici "ceasul" are doua fire si doar declanseaza sarcinile, iar procesele sunt asteptate de un pool separat de lucratori.
+- **Evenimente in loc de interogare repetata.** `TimerConditionat` din Lab 1 verifica starea la fiecare 300 ms. Aici sarcina conditionata este pornita direct de evenimentul "dependenta s-a terminat cu cod 0", fara nicio interogare repetata.
+- **`scheduleAtFixedRate`.** Ritmul ramane fix (t0+p, t0+2p, ...). O rulare care s-ar suprapune peste cea anterioara este sarita printr-un `compareAndSet` atomic, iar evenimentul apare in jurnal ca `SARITA`.
+- **Oprirea arborelui de procese.** Procesul pornit este interpretorul (`cmd.exe` sau `sh`), iar comanda reala (`ping`) este copilul lui. La timeout se citeste intai lista descendentilor, apoi sunt opriti toti, intai cu `destroy()`, iar dupa 3 s cu `destroyForcibly()`. Altfel copilul ar ramane orfan.
+- **Iesirea in fisier, nu prin pipe.** Un pipe pe care nu-l goleste nimeni se umple, iar procesul se blocheaza. Cu `redirectOutput(file)` sistemul de operare scrie direct in fisier.
+- **Sincronizare.** `Jurnal` foloseste metode `synchronized`. Starea sarcinilor este `volatile`, iar colectiile sunt concurente (`ConcurrentSkipListMap`, `ConcurrentHashMap`, `CopyOnWriteArrayList`). Interfata este modificata doar prin `SwingUtilities.invokeLater`.
 
 ## Docker
 
-Necesită Docker Desktop pornit.
+Necesita Docker Desktop pornit.
 
 ```bat
 docker build -t planificator:1.0 .
 docker run --rm -p 6080:6080 -v planificator-date:/data planificator:1.0
 ```
 
-Interfața se deschide în browser, la http://localhost:6080. Modul fără interfață:
+Interfata se deschide in browser, la http://localhost:6080. Modul fara interfata:
 
 ```bat
 docker run --rm -e MOD=consola -v planificator-date:/data planificator:1.0
 ```
 
-În container comenzile rulează prin `sh -c` (Linux), deci sarcinile de exemplu folosesc `ls`, `sleep` și `ping -c`.
+In container comenzile ruleaza prin `sh -c` (Linux), deci sarcinile de exemplu folosesc `ls`, `sleep` si `ping -c`.

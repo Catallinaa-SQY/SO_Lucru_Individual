@@ -9,12 +9,12 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Scenariile de test, rulate cu {@code java -jar planificator.jar --test}. Fiecare scenariu
- * pornește procese reale și verifică starea finală, codul de ieșire și jurnalul.
- * Nu folosește biblioteci externe, ca proiectul să se compileze doar cu javac.
+ * porneste procese reale si verifica starea finala, codul de iesire si jurnalul.
+ * Nu foloseste biblioteci externe, ca proiectul sa se compileze doar cu javac.
  */
 public final class TestScenarii {
     private static final boolean W = ExecutorProces.WINDOWS;
-    /** O comandă care durează aproximativ n secunde. */
+    /** O comanda care dureaza aproximativ n secunde. */
     private static String asteapta(int n) {
         return W ? "ping -n " + (n + 1) + " 127.0.0.1 >nul" : "sleep " + n;
     }
@@ -37,23 +37,23 @@ public final class TestScenarii {
         jurnal.adaugaAscultator(randuriJurnal::add);
         planificator = new Planificator(new ExecutorProces(dosar.resolve("iesiri")), jurnal);
         System.out.println("Sistem: " + System.getProperty("os.name") + ", Java " + System.getProperty("java.version"));
-        System.out.println("Date de test în: " + dosar + "\n");
+        System.out.println("Date de test in: " + dosar + "\n");
 
         try {
-            scenariu("1. Sarcină normală: rulează, cod 0, ieșirea ajunge în fișier", this::sarcinaNormala);
-            scenariu("2. Timeout: procesul lung este oprit împreună cu copilul lui", this::timeout);
-            scenariu("3. Lanț condiționat A -> B: B pornește după succesul lui A", this::lantReusit);
-            scenariu("4. Lanț condiționat cu eșec: C are cod 3, D nu pornește", this::lantEsuat);
-            scenariu("5. Periodic: cel puțin 3 rulări, apoi oprire", this::periodic);
-            scenariu("6. Suprapunere: rularea periodică e sărită cât timp cea veche rulează", this::suprapunere);
-            scenariu("7. Oprire manuală a unui proces în execuție", this::oprireManuala);
-            scenariu("8. Comandă inexistentă: sarcina devine ESUATA", this::comandaInexistenta);
-            scenariu("9. Salvare și încărcare din fișier", () -> salvareIncarcare(dosar));
+            scenariu("1. Sarcina normala: ruleaza, cod 0, iesirea ajunge in fisier", this::sarcinaNormala);
+            scenariu("2. Timeout: procesul lung este oprit impreuna cu copilul lui", this::timeout);
+            scenariu("3. Lant conditionat A -> B: B porneste dupa succesul lui A", this::lantReusit);
+            scenariu("4. Lant conditionat cu esec: C are cod 3, D nu porneste", this::lantEsuat);
+            scenariu("5. Periodic: cel putin 3 rulari, apoi oprire", this::periodic);
+            scenariu("6. Suprapunere: rularea periodica e sarita cat timp cea veche ruleaza", this::suprapunere);
+            scenariu("7. Oprire manuala a unui proces in executie", this::oprireManuala);
+            scenariu("8. Comanda inexistenta: sarcina devine ESUATA", this::comandaInexistenta);
+            scenariu("9. Salvare si incarcare din fisier", () -> salvareIncarcare(dosar));
             scenariu("10. Validarea datelor la crearea sarcinilor", this::validare);
         } finally {
             planificator.close();
         }
-        System.out.printf("%nRezultat: %d reușite, %d eșuate%n", reusite, esuate);
+        System.out.printf("%nRezultat: %d reusite, %d esuate%n", reusite, esuate);
         System.out.println("Jurnalul complet: " + jurnal.getFisier());
         return esuate == 0;
     }
@@ -63,14 +63,14 @@ public final class TestScenarii {
     private void sarcinaNormala() throws Exception {
         Sarcina s = Sarcina.laInterval("normala", "echo test-planificator", 1, 10);
         planificator.adauga(s);
-        verifica(s.getUrmatoareaRulare() != null, "are ora următoarei rulări");
+        verifica(s.getUrmatoareaRulare() != null, "are ora urmatoarei rulari");
         astepta(() -> s.getStare() == Stare.FINALIZATA, 10_000, "starea FINALIZATA");
         RezultatExecutie r = s.getUltimulRezultat();
-        verifica(r.codIesire() == 0, "cod de ieșire 0");
+        verifica(r.codIesire() == 0, "cod de iesire 0");
         verifica(r.pid() > 0, "PID " + r.pid());
         verifica(Files.readString(r.fisierIesire(), java.nio.charset.Charset.defaultCharset())
-                .contains("test-planificator"), "textul în fișierul de ieșire");
-        verifica(jurnalContine(s.getId(), "TERMINAT"), "evenimentul TERMINAT în jurnal");
+                .contains("test-planificator"), "textul in fisierul de iesire");
+        verifica(jurnalContine(s.getId(), "TERMINAT"), "evenimentul TERMINAT in jurnal");
     }
 
     private void timeout() throws Exception {
@@ -83,11 +83,11 @@ public final class TestScenarii {
         List<ProcessHandle> copii = proces.descendants().toList();
         astepta(() -> s.getStare() == Stare.OPRITA_TIMEOUT, 10_000, "starea OPRITA_TIMEOUT");
         long durata = System.currentTimeMillis() - t0;
-        verifica(durata < 9_000, "oprit după " + durata + " ms, nu după 30 s");
-        verifica(s.getUltimulRezultat().codIesire() == null, "fără cod de ieșire (oprit forțat)");
-        verifica(!proces.isAlive(), "interpretorul pid=" + proces.pid() + " nu mai rulează");
+        verifica(durata < 9_000, "oprit dupa " + durata + " ms, nu dupa 30 s");
+        verifica(s.getUltimulRezultat().codIesire() == null, "fara cod de iesire (oprit fortat)");
+        verifica(!proces.isAlive(), "interpretorul pid=" + proces.pid() + " nu mai ruleaza");
         astepta(() -> copii.stream().noneMatch(ProcessHandle::isAlive), 5_000,
-                "copiii " + copii.stream().map(ProcessHandle::pid).toList() + " nu mai rulează");
+                "copiii " + copii.stream().map(ProcessHandle::pid).toList() + " nu mai ruleaza");
     }
 
     private void lantReusit() throws Exception {
@@ -95,9 +95,9 @@ public final class TestScenarii {
         planificator.adauga(a);
         Sarcina b = Sarcina.conditionata("B", "echo B", a.getId(), 10);
         planificator.adauga(b);
-        verifica(b.getUrmatoareaRulare() == null, "B nu are oră, așteaptă evenimentul");
+        verifica(b.getUrmatoareaRulare() == null, "B nu are ora, asteapta evenimentul");
         astepta(() -> b.getStare() == Stare.FINALIZATA, 10_000, "B FINALIZATA");
-        verifica(b.getUltimulRezultat().pornire().isAfter(a.getUltimulRezultat().pornire()), "B a pornit după A");
+        verifica(b.getUltimulRezultat().pornire().isAfter(a.getUltimulRezultat().pornire()), "B a pornit dupa A");
     }
 
     private void lantEsuat() throws Exception {
@@ -106,31 +106,31 @@ public final class TestScenarii {
         Sarcina d = Sarcina.conditionata("D", "echo D", c.getId(), 10);
         planificator.adauga(d);
         astepta(() -> c.getStare() == Stare.ESUATA, 10_000, "C ESUATA");
-        verifica(c.getUltimulRezultat().codIesire() == 3, "codul de ieșire al lui C este 3");
+        verifica(c.getUltimulRezultat().codIesire() == 3, "codul de iesire al lui C este 3");
         Thread.sleep(1500);
         verifica(d.getStare() == Stare.PROGRAMATA && d.getNumarRulari() == 0, "D nu a rulat");
-        verifica(jurnalContine(d.getId(), "NEINDEPL"), "evenimentul NEINDEPL în jurnal");
+        verifica(jurnalContine(d.getId(), "NEINDEPL"), "evenimentul NEINDEPL in jurnal");
     }
 
     private void periodic() throws Exception {
         Sarcina s = Sarcina.periodica("periodic", "echo tic", 1, 5);
         planificator.adauga(s);
-        astepta(() -> s.getNumarRulari() >= 3, 10_000, "3 rulări");
+        astepta(() -> s.getNumarRulari() >= 3, 10_000, "3 rulari");
         planificator.opreste(s.getId());
         astepta(() -> !s.ruleazaAcum(), 5_000, "ultima rulare s-a terminat");
         int dupaOprire = s.getNumarRulari();
         Thread.sleep(2500);
-        verifica(s.getNumarRulari() == dupaOprire, "după oprire nu mai rulează (" + dupaOprire + " rulări)");
-        verifica(s.getUrmatoareaRulare() == null, "nu mai are oră de rulare");
+        verifica(s.getNumarRulari() == dupaOprire, "dupa oprire nu mai ruleaza (" + dupaOprire + " rulari)");
+        verifica(s.getUrmatoareaRulare() == null, "nu mai are ora de rulare");
     }
 
     private void suprapunere() throws Exception {
         Sarcina s = Sarcina.periodica("lenta", asteapta(3), 1, 10);
         planificator.adauga(s);
-        astepta(() -> jurnalContine(s.getId(), "SARITA"), 8_000, "evenimentul SARITA în jurnal");
+        astepta(() -> jurnalContine(s.getId(), "SARITA"), 8_000, "evenimentul SARITA in jurnal");
         planificator.opreste(s.getId());
         astepta(() -> !s.ruleazaAcum(), 10_000, "procesul s-a oprit");
-        verifica(s.getNumarRulari() <= 1, "o singură rulare a pornit, cele suprapuse au fost sărite");
+        verifica(s.getNumarRulari() <= 1, "o singura rulare a pornit, cele suprapuse au fost sarite");
     }
 
     private void oprireManuala() throws Exception {
@@ -140,19 +140,19 @@ public final class TestScenarii {
         long t0 = System.currentTimeMillis();
         planificator.opreste(s.getId());
         astepta(() -> s.getStare() == Stare.ANULATA, 10_000, "starea ANULATA");
-        verifica(System.currentTimeMillis() - t0 < 6_000, "oprit în mai puțin de 6 s");
+        verifica(System.currentTimeMillis() - t0 < 6_000, "oprit in mai putin de 6 s");
     }
 
     private void comandaInexistenta() throws Exception {
         Sarcina s = Sarcina.laInterval("inexistenta", "comanda_care_nu_exista_123", 0, 10);
         planificator.adauga(s);
         astepta(() -> s.getStare() == Stare.ESUATA, 10_000, "starea ESUATA");
-        verifica(s.getUltimulRezultat().codIesire() != 0, "cod de ieșire " + s.getUltimulRezultat().codIesire());
+        verifica(s.getUltimulRezultat().codIesire() != 0, "cod de iesire " + s.getUltimulRezultat().codIesire());
     }
 
     private void salvareIncarcare(Path dosar) throws Exception {
         LocalDateTime ora = LocalDateTime.now().plusHours(2).withNano(0);
-        Sarcina a = Sarcina.laInterval("Ăla cu diacritice: șțîâ", "dir C:\\nu-exista & echo a=b:c #d", 7, 11);
+        Sarcina a = Sarcina.laInterval("Nume cu caractere speciale = : # !", "dir C:\\nu-exista & echo a=b:c #d", 7, 11);
         Sarcina b = Sarcina.laMomentFix("ora", "echo ora", ora, 12);
         Sarcina c = Sarcina.periodica("per", "echo p", 13, 14);
         Sarcina d = Sarcina.conditionata("cond", "echo c", a.getId(), 15);
@@ -162,25 +162,25 @@ public final class TestScenarii {
         verifica(citite.size() == 4, "4 sarcini citite");
         Sarcina a2 = citite.get(0);
         verifica(a2.getId() == a.getId() && a2.getNume().equals(a.getNume()) && a2.getComanda().equals(a.getComanda())
-                && a2.getIntarziereSecunde() == 7 && a2.getLimitaSecunde() == 11, "sarcina A identică (cu diacritice)");
-        verifica(citite.get(1).getOraFixa().equals(ora), "ora fixă păstrată");
-        verifica(citite.get(2).getPerioadaSecunde() == 13, "perioada păstrată");
-        verifica(citite.get(3).getDependentaId() == a.getId(), "dependența păstrată");
+                && a2.getIntarziereSecunde() == 7 && a2.getLimitaSecunde() == 11, "sarcina A identica (cu caractere speciale)");
+        verifica(citite.get(1).getOraFixa().equals(ora), "ora fixa pastrata");
+        verifica(citite.get(2).getPerioadaSecunde() == 13, "perioada pastrata");
+        verifica(citite.get(3).getDependentaId() == a.getId(), "dependenta pastrata");
         Sarcina noua = Sarcina.laInterval("noua", "echo x", 1, 1);
-        verifica(noua.getId() > d.getId(), "id-urile noi nu se suprapun cu cele încărcate");
+        verifica(noua.getId() > d.getId(), "id-urile noi nu se suprapun cu cele incarcate");
     }
 
     private void validare() {
         respinge(() -> Sarcina.periodica("x", "echo", 0, 5), "perioada 0");
-        respinge(() -> Sarcina.laInterval("x", "  ", 1, 5), "comandă goală");
+        respinge(() -> Sarcina.laInterval("x", "  ", 1, 5), "comanda goala");
         respinge(() -> Sarcina.laInterval("", "echo", 1, 5), "nume gol");
-        respinge(() -> Sarcina.laInterval("x", "echo", 1, 0), "limită 0");
-        respinge(() -> Sarcina.laMomentFix("x", "echo", null, 5), "fără oră");
-        respinge(() -> planificator.adauga(Sarcina.conditionata("x", "echo", 99_999, 5)), "dependență inexistentă");
+        respinge(() -> Sarcina.laInterval("x", "echo", 1, 0), "limita 0");
+        respinge(() -> Sarcina.laMomentFix("x", "echo", null, 5), "fara ora");
+        respinge(() -> planificator.adauga(Sarcina.conditionata("x", "echo", 99_999, 5)), "dependenta inexistenta");
         Sarcina a = Sarcina.laInterval("are copil", "echo", 3600, 5);
         planificator.adauga(a);
         planificator.adauga(Sarcina.conditionata("copil", "echo", a.getId(), 5));
-        respinge(() -> planificator.sterge(a.getId()), "ștergerea unei sarcini de care depinde alta");
+        respinge(() -> planificator.sterge(a.getId()), "stergerea unei sarcini de care depinde alta");
     }
 
     // ================================================================ utilitare
@@ -197,13 +197,13 @@ public final class TestScenarii {
             System.out.println("   [OK]\n");
         } catch (Throwable e) {
             esuate++;
-            System.out.println("   [EȘEC] " + e.getMessage() + "\n");
+            System.out.println("   [ESEC] " + e.getMessage() + "\n");
         }
     }
 
     private static void verifica(boolean conditie, String ce) {
         if (!conditie) throw new AssertionError(ce);
-        System.out.println("   ✓ " + ce);
+        System.out.println("   + " + ce);
     }
 
     private static void astepta(BooleanSupplier conditie, long ms, String ce) throws InterruptedException {
@@ -212,20 +212,20 @@ public final class TestScenarii {
             if (System.currentTimeMillis() > limita) throw new AssertionError("nu s-a ajuns la: " + ce);
             Thread.sleep(50);
         }
-        System.out.println("   ✓ " + ce);
+        System.out.println("   + " + ce);
     }
 
     private static void respinge(Runnable r, String ce) {
         try {
             r.run();
         } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println("   ✓ respins: " + ce + " („" + e.getMessage() + "”)");
+            System.out.println("   + respins: " + ce + " (" + e.getMessage() + ")");
             return;
         }
         throw new AssertionError("trebuia respins: " + ce);
     }
 
-    /** Caută în jurnal un rând al sarcinii date cu evenimentul dat. */
+    /** Cauta in jurnal un rand al sarcinii date cu evenimentul dat. */
     private boolean jurnalContine(int id, String eveniment) {
         String sarcina = "] #" + id + " ";
         return randuriJurnal.stream().anyMatch(r -> r.contains(sarcina) && r.contains("| " + eveniment));
