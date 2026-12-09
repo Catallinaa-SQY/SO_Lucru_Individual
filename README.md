@@ -24,7 +24,7 @@ porneste.bat --consola      :: fara interfata, jurnalul apare in consola
 Daca vrei fara scripturi:
 
 ```bat
-javac -encoding UTF-8 -d out src\planificator\*.java
+javac --release 21 -encoding UTF-8 -d out src\planificator\*.java
 java -cp out planificator.Main            :: --gui (implicit), --consola sau --test
 ```
 

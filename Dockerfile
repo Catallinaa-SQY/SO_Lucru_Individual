@@ -11,7 +11,7 @@
 FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /src
 COPY src ./src
-RUN javac -encoding UTF-8 -d /out src/planificator/*.java
+RUN javac --release 21 -encoding UTF-8 -d /out src/planificator/*.java
 
 # ---------- Etapa 2: imaginea finala (fara compilator) ----------
 FROM alpine:3.23
