@@ -85,13 +85,18 @@ Necesita Docker Desktop pornit.
 
 ```bat
 docker build -t planificator:1.0 .
-docker run --rm -p 6080:6080 -v planificator-date:/data planificator:1.0
+docker run --rm -p 6090:6080 -v planificator-date:/data planificator:1.0
 ```
 
-Interfata se deschide in browser, la http://localhost:6080. Modul fara interfata:
+Interfata se deschide in browser, la http://localhost:6090. Portul 6080 al calculatorului e folosit de containerul aplicatiei din Lab 7, de aceea aici se foloseste 6090. Modul fara interfata, cu jurnalul in consola (oprire cu `Ctrl+C` sau `docker stop`):
 
 ```bat
 docker run --rm -e MOD=consola -v planificator-date:/data planificator:1.0
 ```
 
-In container comenzile ruleaza prin `sh -c` (Linux), deci sarcinile de exemplu folosesc `ls`, `sleep` si `ping -c`.
+Detalii despre imagine:
+
+- **Etapa de compilare** foloseste `eclipse-temurin:25-jdk-alpine`.
+- **Imaginea finala** este `alpine:3.23` cu pachetul `openjdk25-jre`. Imaginile eclipse-temurin pentru Alpine sunt "headless": le lipseste `libawt_xawt.so`, iar Swing cade cu `HeadlessException`.
+- Fusul orar implicit este `Europe/Chisinau`; se schimba cu `-e TZ=...`.
+- In container comenzile ruleaza prin `sh -c` (Linux), deci sarcinile de exemplu folosesc `ls`, `sleep` si `ping -c`.

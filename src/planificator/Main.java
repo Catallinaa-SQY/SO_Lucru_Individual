@@ -69,8 +69,12 @@ public final class Main {
         Runtime.getRuntime().addShutdownHook(new Thread(planificator::close, "oprire"));
 
         jurnal.info("Planificatorul a pornit (mod consola), PID " + ProcessHandle.current().pid());
-        List<Sarcina> sarcini = depozit.exista() ? incarcaSalvate(depozit, jurnal) : Exemple.creeaza();
-        if (!depozit.exista()) jurnal.info("Nu exista " + depozit.getFisier() + ", incarc sarcinile de exemplu.");
+        List<Sarcina> sarcini = incarcaSalvate(depozit, jurnal);
+        if (sarcini.isEmpty()) {
+            // Fara sarcini salvate modul consola n-ar avea nimic de facut, asa ca pornim exemplele.
+            jurnal.info("Nu exista sarcini salvate in " + depozit.getFisier() + ", incarc sarcinile de exemplu.");
+            sarcini = Exemple.creeaza();
+        }
         for (Sarcina s : sarcini) {
             try {
                 planificator.adauga(s);
